@@ -1,10 +1,15 @@
 import Link from "next/link"
+import Image from "next/image"
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import flagAud from "@/assets/flags/aud.png"
+import flagCad from "@/assets/flags/cad.png"
+import flagEur from "@/assets/flags/eur.png"
+import flagGbp from "@/assets/flags/gbp.png"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -26,10 +31,10 @@ import { ArrowUpCircle, PlusCircle, ChevronDown } from "lucide-react"
  */
 
 const CURRENCY_ACCOUNTS = [
-  { code: "EUR", label: "EUR", accountId: "51568", balance: "1.00", flag: "🇪🇺" },
-  { code: "AUD", label: "AUD", accountId: "30779", balance: "0.00", flag: "🇦🇺" },
-  { code: "CAD", label: "CAD", accountId: "15376", balance: "0.00", flag: "🇨🇦" },
-  { code: "GBP", label: "GBP", accountId: "13159", balance: "0.00", flag: "🇬🇧" },
+  { code: "EUR", label: "EUR", accountId: "51568", balance: "1.00", flagImage: flagEur },
+  { code: "AUD", label: "AUD", accountId: "30779", balance: "0.00", flagImage: flagAud },
+  { code: "CAD", label: "CAD", accountId: "15376", balance: "0.00", flagImage: flagCad },
+  { code: "GBP", label: "GBP", accountId: "13159", balance: "0.00", flagImage: flagGbp },
 ]
 
 const RECENT_TRANSACTIONS = [
@@ -40,51 +45,55 @@ const RECENT_TRANSACTIONS = [
 
 export default function Home() {
   return (
-    <div className="flex flex-1 flex-col gap-8 p-6">
+    <div className="mx-auto flex min-w-0 w-full max-w-[976px] flex-1 flex-col gap-8 px-6 pb-6 pt-14">
       {/* Total balance + actions */}
       <section className="space-y-4">
-        <h2 className="text-sm font-medium text-muted-foreground">Total balance</h2>
-        <p className="text-3xl font-bold tracking-tight">1.00 EUR</p>
+        <div className="space-y-0.5">
+          <h2 className="text-sm font-medium text-muted-foreground">Total balance</h2>
+          <p className="text-3xl font-bold tracking-tight">2.00 EUR</p>
+        </div>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-            Send
+          <Button size="sm" variant="default">
+            Send money
           </Button>
-          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button size="sm" variant="secondary">
             Add money
           </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="outline" className="gap-1">
-                Request
-                <ChevronDown className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem>Request from bank account</DropdownMenuItem>
-              <DropdownMenuItem>Request from card</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button size="sm" variant="secondary">
+            Request money
+          </Button>
         </div>
       </section>
 
-      {/* Currency account cards */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {CURRENCY_ACCOUNTS.map((account) => (
-          <Card key={account.code} className="bg-muted/50">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <span className="text-lg" aria-hidden>{account.flag}</span>
-              <CardTitle className="text-base font-medium">{account.label}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-xs text-muted-foreground">Account - {account.accountId}</p>
-              <p className="text-2xl font-bold">{account.balance}</p>
-            </CardContent>
-          </Card>
-        ))}
+      {/* Currency account cards — horizontal scroll when row exceeds container */}
+      <section className="min-w-0" aria-label="Currency accounts">
+        <div className="flex snap-x snap-proximity gap-3 overflow-x-auto overflow-y-visible overscroll-x-contain pb-2 [-webkit-overflow-scrolling:touch]">
+          {CURRENCY_ACCOUNTS.map((account) => (
+            <Card
+              key={account.code}
+              className="h-[206px] w-64 shrink-0 snap-start justify-between gap-0 py-4 bg-muted/50"
+            >
+              <CardHeader className="flex flex-row items-center justify-start gap-2 space-y-0 pb-0 pt-0">
+                <Image
+                  src={account.flagImage}
+                  alt={`${account.label} currency flag`}
+                  width={48}
+                  height={48}
+                  className="size-12 shrink-0 rounded-full object-cover"
+                />
+                <CardTitle className="text-base font-medium">{account.label}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col items-start space-y-1 pb-0 pt-0 text-start">
+                <p className="text-xs text-muted-foreground">Account - {account.accountId}</p>
+                <p className="text-2xl font-bold">{account.balance}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </section>
 
-      {/* Recent transactions */}
-      <section className="space-y-4">
+      {/* Recent transactions — mt-6 + parent gap-8 = 56px below currency cards */}
+      <section className="mt-6 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Transactions</h2>
           <Link
@@ -94,10 +103,10 @@ export default function Home() {
             See all
           </Link>
         </div>
-        <ul className="divide-y divide-border rounded-lg border bg-card">
+        <ul className="divide-y divide-border">
           {RECENT_TRANSACTIONS.map((tx) => (
             <li key={tx.id} className="flex items-center gap-4 px-4 py-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card">
                 <tx.icon className="size-5 text-muted-foreground" />
               </div>
               <div className="min-w-0 flex-1">
